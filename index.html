@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Academy Management - Card Layout</title>
+  <style>
+    /* Improved Color Palette and Styling */
+    :root{
+      --brand: #4f46e5;      /* Deep Indigo */
+      --brand-light: #818cf8;
+      --muted: #6b7280;      /* Gray 500 */
+      --bg: #f3f4f6;        /* Light Gray Background */
+      --card: #ffffff;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 12px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#1f2937; /* Darker text */
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* Central Container - Mobile First (as per image) */
+    .container {
+        max-width: 600px; /* Max width for mobile-focused content */
+        margin: 0 auto;
+        padding: 8px; /* Smaller padding for mobile feel */
+    }
+
+    header{
+      /* Header bar similar to the image - Centered */
+      display:flex;
+      align-items:center;
+      justify-content: center; /* <<< UPDATED: Center the content */
+      padding: 12px 16px;
+      background: var(--brand);
+      color: white;
+      margin: -8px; /* Pull into container edge */
+      margin-bottom: 20px;
+    }
+    /* UPDATED FONT SIZE */
+    .brand-text{ margin-left: 10px; font-weight: 700; font-size: 24px; } 
+
+    /* Card/Panel Styling */
+    .panel{
+      background:var(--card);
+      border-radius:10px;
+      padding:20px;
+      margin-bottom:20px;
+      box-shadow:0 1px 3px rgba(0,0,0,0.1);
+      border: 1px solid #e5e7eb;
+    }
+    
+    .section-title{
+      font-weight:700;
+      margin-bottom:15px;
+      font-size:18px;
+      color:#1f2937;
+    }
+    .muted{color:var(--muted);font-size:13px}
+    
+    /* Form Elements */
+    label{display:block;font-size:13px;margin-top:12px;color:#374151;font-weight:600;}
+    input[type="text"], input[type="tel"], input[type="number"], select, input[type="date"], input[type="month"]{
+      width:100%;
+      padding:10px 12px;
+      margin-top:6px;
+      border-radius:6px;
+      border:1px solid #d1d5db;
+      font-size:15px;
+      background:#fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    
+    /* Buttons */
+    button{
+      cursor:pointer;
+      border:0;
+      background:var(--brand);
+      color:white;
+      padding:10px 15px;
+      border-radius:6px;
+      font-weight:600;
+      margin-top:16px;
+      transition: background 0.2s;
+      width: 100%; /* Full width button in mobile view */
+    }
+    button:hover { background: var(--brand-light); }
+    button.ghost{
+      background:transparent;
+      color:var(--brand);
+      border:1px solid var(--brand);
+      box-shadow: none;
+      width: auto;
+    }
+    button.btn-danger{ background:var(--danger); }
+    button.btn-danger:hover{ background:#dc2626; }
+    
+    /* Table Styling (Mobile-friendly) */
+    .table-container { overflow-x: auto; }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+      min-width: 450px; /* Ensure columns aren't too squashed */
+    }
+    th, td{
+      padding:10px;
+      border-bottom:1px solid #e5e7eb;
+      text-align:left;
+    }
+    th{
+      font-size:12px;color:var(--muted);font-weight:600;
+      background: #f9fafb;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr:last-child td { border-bottom: none; }
+    
+    .badge{
+      border-radius:4px;font-size:11px;font-weight:600;
+      padding: 3px 6px;
+    }
+    .badge-paid{background:#ecfdf5;color:var(--success);}
+    .badge-unpaid{background:#fef2f2;color:var(--danger);}
+
+    .small-btn{
+      background: #f3f4f6;
+      color: #374151;
+      box-shadow: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 0;
+      width: auto;
+    }
+    .small-btn:hover { background: #e5e7eb; }
+
+    /* Responsive adjustments for buttons in table */
+    .actions {
+      display: flex;
+      gap: 5px;
+    }
+    
+    /* Utility classes */
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    
+    /* User Info Footer */
+    .user-info {
+      background: #eef2ff;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 10px;
+      border: 1px solid #dbeafe;
+    }
+
+    /* Modal CSS */
+    .modal-overlay{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;
+      z-index:1000;transition:opacity 0.2s;opacity:0;pointer-events:none;
+    }
+    .modal-overlay.active{opacity:1;pointer-events:auto;}
+    .modal-content{
+      background:var(--card);padding:24px;border-radius:12px;
+      width:90%;max-width:350px;box-shadow:0 12px 30px rgba(0,0,0,0.2);
+      transform:translateY(-20px);transition:transform 0.3s;
+    }
+    .modal-overlay.active .modal-content{transform:translateY(0);}
+    .modal-content h3{margin-top:0;font-size:18px;font-weight:700;}
+    .modal-actions{margin-top:20px;display:flex;justify-content:flex-end;gap:10px;}
+    
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div style="font-size:24px; margin-right: 10px;">&#9733;</div>
+    <div class="brand-text">The Rose Academy Of Sciences</div>
+  </header>
+
+  <!-- 1. Student Registration Card -->
+  <div class="panel" id="studentFormPanel">
+    <div class="section-title">Student Registration</div>
+    <small class="muted">Fill the form to add or update a student record.</small>
+
+    <input type="hidden" id="studentId" />
+    <label for="name">Student Name</label>
+    <input id="name" type="text" placeholder="e.g., Jane Doe" />
+
+    <label for="classSelect">Class</label>
+    <select id="classSelect">
+      <option value="">Select Class</option>
+      <option>Nursery</option><option>Prep</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option>
+      <option>5</option><option>6</option><option>7</option><option>8</option>
+    </select>
+
+    <label for="fee">Monthly Fee (PKR)</label>
+    <input id="fee" type="number" placeholder="1500" />
+
+    <label for="phone">Phone (Optional)</label>
+    <input id="phone" type="tel" placeholder="03xx-xxxxxxx" />
+
+    <div style="display:flex;gap:10px;">
+      <button id="saveStudentBtn" style="flex-grow:1; margin-top: 20px;">Add Student</button>
+      <button id="resetFormBtn" class="ghost" style="flex-grow:1; margin-top: 20px;">Reset</button>
+    </div>
+  </div>
+
+  <!-- 2. Student List Card (Main Data View) -->
+  <div class="panel">
+    <div style="display:flex;align-items:center;justify-content:space-between; margin-bottom: 15px;">
+      <div class="section-title" style="margin-bottom:0;">Student List (<span id="studentsCount">0</span> Total)</div>
+      <select id="filterClass" style="width:auto;padding:8px;border-radius:6px;font-size:14px;">
+        <option value="">All Classes</option>
+        <option>Nursery</option><option>Prep</option><option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option>8</option>
+      </select>
+    </div>
+    
+    <div class="table-container">
+      <table id="studentsTable" aria-live="polite">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Fee (PKR)</th>
+            <th style="min-width: 140px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTbody">
+          <tr><td colspan="4" class="text-center muted" style="padding: 15px;">Loading students...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="noStudents" class="text-center muted" style="display:none;padding:15px;">No students registered in this class.</div>
+  </div>
+  
+  <!-- 3. Daily Attendance Card -->
+  <div class="panel" id="attendancePanel">
+    <div style="display:flex;align-items:center;justify-content:space-between; margin-bottom: 15px;">
+      <div class="section-title" style="margin-bottom:0;">Daily Attendance</div>
+      <input id="attDate" type="date" style="width:auto;padding:8px;" />
+    </div>
+    
+    <div class="table-container">
+      <table id="attendanceTable">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTbody">
+          <!-- Rows populated by JS with attendance controls -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- 4. Fee Management Card -->
+  <div class="panel" id="feesPanel">
+    <div style="display:flex;align-items:center;justify-content:space-between; margin-bottom: 15px;">
+      <div class="section-title" style="margin-bottom:0;">Fee Management</div>
+      <input id="feeMonth" type="month" style="width:auto;padding:8px;" />
+    </div>
+    
+    <div class="table-container">
+      <table id="feesTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Monthly Fee</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="feesTbody">
+          <!-- Rows populated by JS with fee controls -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- System Info and Export (moved to bottom) -->
+  <div class="panel" style="background:#fff; border:none; padding-top: 0;">
+    <div class="muted">
+      <strong style="color:var(--brand);">User ID:</strong> <span id="currentUserId">Loading...</span>
+    </div>
+    <div class="loading-indicator" id="loadingIndicator" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+      <button id="exportStudents" class="small-btn" style="width: auto;">Export Student List</button>
+      <button id="exportAttendance" class="small-btn" style="width: auto;">Export Attendance</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal HTML for alerts and confirmations -->
+<div id="customModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modalTitle"></h3>
+        <p id="modalBody"></p>
+        <div id="modalActions" class="modal-actions">
+            <!-- Buttons dynamically inserted -->
+        </div>
+    </div>
+</div>
+
+
+<script type="module">
+/*
+  Academy Manager (single-file, Cloud Sync)
+  - Data persistence via Firebase Firestore.
+  - Implemented Card-based mobile design (as per user request).
+*/
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getFirestore, collection, doc,
+  setDoc, deleteDoc, onSnapshot,
+  query,
+  serverTimestamp, updateDoc
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// --- Firebase Configuration ---
+setLogLevel('Debug');
+
+let app, db, auth;
+let userId = null;
+let isAuthReady = false;
+let isLoading = false;
+
+// Global Firebase configuration variables (MANDATORY)
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+// Replace students array with mutable state (populated by onSnapshot)
+let students = [];
+
+// --- Global DOM Refs ---
+function qs(id){ return document.getElementById(id); }
+
+const studentsTbody = qs("studentsTbody");
+const studentsCount = qs("studentsCount");
+const noStudents = qs("noStudents");
+const saveStudentBtn = qs("saveStudentBtn");
+const resetFormBtn = qs("resetFormBtn");
+const studentIdInput = qs("studentId");
+const nameInput = qs("name");
+const classInput = qs("classSelect");
+const feeInput = qs("fee");
+const phoneInput = qs("phone");
+const attDateInput = qs("attDate");
+const feeMonthInput = qs("feeMonth");
+const filterClass = qs("filterClass");
+const exportStudentsBtn = qs("exportStudents");
+const exportAttendanceBtn = qs("exportAttendance");
+const currentUserIdDisplay = qs("currentUserId");
+const loadingIndicator = qs("loadingIndicator");
+
+// Table body refs for dedicated rendering
+const attendanceTbody = qs("attendanceTbody");
+const feesTbody = qs("feesTbody");
+
+
+// --- Modal Utilities (Replacing alert/confirm) ---
+const customModal = qs("customModal");
+const modalTitle = qs("modalTitle");
+const modalBody = qs("modalBody");
+const modalActions = qs("modalActions");
+
+function showModal(title, body, buttons) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = body;
+    modalActions.innerHTML = "";
+    buttons.forEach(btnConfig => {
+        const btn = document.createElement('button');
+        btn.textContent = btnConfig.text;
+        btn.className = btnConfig.className || '';
+        btn.classList.add(btnConfig.style === 'ghost' ? 'ghost' : (btnConfig.style === 'danger' ? 'btn-danger' : ''));
+        btn.onclick = () => {
+            hideModal();
+            if (btnConfig.action) btnConfig.action();
+        };
+        modalActions.appendChild(btn);
+    });
+    customModal.classList.add('active');
+}
+
+function hideModal() {
+    customModal.classList.remove('active');
+}
+
+function customAlert(title, message) {
+    showModal(title, message, [{ text: "OK", style: "primary" }]);
+}
+
+function customConfirm(message, callback) {
+    showModal("Confirmation", message, [
+        { text: "Cancel", style: "ghost", action: hideModal },
+        { text: "Yes, Delete", style: "danger", action: callback }
+    ]);
+}
+
+// --- Loading State Management ---
+// Removed spinner since its hidden in this card design, but kept functionality
+function setLoading(state) {
+    isLoading = state;
+    // Optionally disable buttons during load, but not visually needed
+}
+
+// --- Firebase Initialization and Authentication ---
+async function initFirebase() {
+    setLoading(true);
+    if (!firebaseConfig) {
+        console.error("Firebase configuration not found. Cannot initialize Firestore.");
+        currentUserIdDisplay.textContent = "Error: Config Missing";
+        setLoading(false);
+        return customAlert("Initialization Error", "Firebase configuration is missing. Data cannot be saved to the cloud.");
+    }
+
+    try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Sign in using custom token or anonymously
+        if (typeof __initial_auth_token !== 'undefined') {
+            await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+            await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userId = user.uid;
+                isAuthReady = true;
+                currentUserIdDisplay.textContent = userId;
+                startListeningForStudents();
+            } else {
+                userId = null;
+                isAuthReady = true;
+                currentUserIdDisplay.textContent = "N/A (Signed Out)";
+                students = [];
+                renderAllSections();
+                setLoading(false);
+                console.warn("Authentication issue detected.");
+            }
+        });
+
+    } catch (error) {
+        console.error("Firebase initialization failed:", error);
+        customAlert("Firebase Error", `Failed to connect to the database: ${error.message}`);
+        setLoading(false);
+    }
+}
+
+function getStudentsCollectionRef() {
+    if (!db || !userId) return null;
+    // Private data path: /artifacts/{appId}/users/{userId}/students
+    return collection(db, 'artifacts', appId, 'users', userId, 'students');
+}
+
+// --- Data Synchronization (onSnapshot) ---
+function startListeningForStudents() {
+    if (!isAuthReady || !userId) return;
+
+    const studentsColRef = getStudentsCollectionRef();
+    if (!studentsColRef) return;
+
+    const q = query(studentsColRef);
+
+    onSnapshot(q, (snapshot) => {
+        students = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+        
+        // Sort client side by name (as orderBy requires indexes)
+        students.sort((a,b) => (a.name || '').localeCompare(b.name || ''));
+
+        renderAllSections();
+        setLoading(false); // Stop loading after initial data fetch/sync
+    }, (error) => {
+        console.error("Error listening to students collection:", error);
+        customAlert("Data Error", "Failed to load student data in real-time.");
+        setLoading(false);
+    });
+}
+
+
+// --- CRUD Operations (Firestore) ---
+
+async function saveStudentToDB(studentData, docId) {
+    if (!isAuthReady || !userId) return customAlert("Auth Required", "Please wait for the app to initialize.");
+    setLoading(true);
+
+    const studentsColRef = getStudentsCollectionRef();
+    if (!studentsColRef) return customAlert("DB Error", "Cannot access the student collection path.");
+
+    try {
+        const name = studentData.name;
+        studentData.fee = Number(studentData.fee || 0); // Ensure fee is stored as a number
+
+        if (docId) {
+            // Update existing document
+            await updateDoc(doc(studentsColRef, docId), studentData);
+            customAlert("Success", `Student **${name}** updated successfully.`);
+        } else {
+            // Add new document
+            const newStudentData = {
+                ...studentData,
+                attendance: {}, // Initialize as empty map
+                feesPaid: {},   // Initialize as empty map
+                createdAt: serverTimestamp()
+            };
+            await setDoc(doc(studentsColRef), newStudentData); // Firestore auto-generates the ID
+            customAlert("Success", `New student **${name}** added successfully.`);
+        }
+        resetForm();
+    } catch (error) {
+        console.error("Error saving student:", error);
+        customAlert("Save Error", `Failed to save student data: ${error.message}`);
+    } finally {
+        setLoading(false);
+    }
+}
+
+async function deleteStudentFromDB(docId, studentName) {
+    if (!isAuthReady || !userId) return customAlert("Auth Required", "Please wait for the app to initialize.");
+    setLoading(true);
+
+    const studentsColRef = getStudentsCollectionRef();
+    if (!studentsColRef) return;
+
+    try {
+        await deleteDoc(doc(studentsColRef, docId));
+        customAlert("Deleted", `Student **${studentName}** has been removed.`);
+    } catch (error) {
+        console.error("Error deleting student:", error);
+        customAlert("Delete Error", `Failed to delete student: ${error.message}`);
+    } finally {
+        setLoading(false);
+    }
+}
+
+async function updateStudentAttendance(studentId, dateKey, status) {
+    if (!isAuthReady || !userId) return customAlert("Auth Required", "Please wait for the app to initialize.");
+    setLoading(true);
+    const studentsColRef = getStudentsCollectionRef();
+    if (!studentsColRef) return;
+
+    try {
+        const studentDocRef = doc(studentsColRef, studentId);
+        await updateDoc(studentDocRef, {
+            [`attendance.${dateKey}`]: status
+        });
+    } catch (error) {
+        console.error("Error updating attendance:", error);
+        customAlert("Update Error", "Failed to update attendance.");
+    } finally {
+        setLoading(false);
+    }
+}
+
+async function toggleStudentFeeStatus(studentId, monthKey, isCurrentlyPaid) {
+    if (!isAuthReady || !userId) return customAlert("Auth Required", "Please wait for the app to initialize.");
+    setLoading(true);
+    const studentsColRef = getStudentsCollectionRef();
+    if (!studentsColRef) return;
+
+    try {
+        const studentDocRef = doc(studentsColRef, studentId);
+        await updateDoc(studentDocRef, {
+            [`feesPaid.${monthKey}`]: !isCurrentlyPaid
+        });
+    } catch (error) {
+        console.error("Error toggling fee status:", error);
+        customAlert("Update Error", "Failed to toggle fee status.");
+    } finally {
+        setLoading(false);
+    }
+}
+
+// --- Utilities ---
+function escapeHtml(s){
+  if(!s) return "";
+  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+function toCSV(rows){
+  return rows.map(r => r.map(c => `"${String(c).replaceAll('"','""')}"`).join(",")).join("\n");
+}
+function downloadBlob(content, filename, type){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+function copyPhoneInternal(phone){
+  if(!phone) { customAlert("Missing Data", "No phone number available for this student."); return; }
+  navigator.clipboard?.writeText(phone).then(()=> customAlert("Copied", `Phone number **${phone}** copied to clipboard.`)).catch(()=> customAlert("Copied", `Phone number: **${phone}** (Copy failed, please copy manually)`));
+}
+
+
+/* Initialize default date values */
+(function initDates(){
+  const today = new Date();
+  attDateInput.value = today.toISOString().slice(0,10);
+  const monthKey = today.toISOString().slice(0,7);
+  feeMonthInput.value = monthKey;
+})();
+
+/* Main Rendering Function */
+function renderAllSections(){
+  const filter = filterClass.value;
+  const filteredStudents = students.filter(s => !filter || (s.class === filter));
+  
+  studentsCount.textContent = students.length;
+  
+  renderStudentList(filteredStudents);
+  renderAttendanceList(filteredStudents);
+  renderFeesList(filteredStudents);
+}
+
+// --- Student List Rendering ---
+function renderStudentList(filteredStudents){
+  studentsTbody.innerHTML = "";
+  
+  if(filteredStudents.length === 0){
+    studentsTbody.innerHTML = `<tr><td colspan="4" class="text-center muted" style="padding: 15px;">${filterClass.value ? `No students found in Class ${filterClass.value}.` : 'No students yet — add a student using the form above.'}</td></tr>`;
+    noStudents.style.display = "none"; // Handled by tbody row
+  } else {
+    const rows = filteredStudents
+      .map(s => renderStudentRow(s))
+      .join("");
+    studentsTbody.innerHTML = rows;
+  }
+  attachListRowListeners();
+}
+
+function renderStudentRow(s){
+  return `
+    <tr data-id="${s.id}" data-name="${escapeHtml(s.name)}">
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.class || "")}</td>
+      <td>${Number(s.fee || 0).toLocaleString()}</td>
+      <td class="actions">
+        <button class="small-btn edit-btn">Edit</button>
+        <button class="small-btn delete-btn">Delete</button>
+      </td>
+    </tr>
+  `;
+}
+
+// --- Attendance List Rendering ---
+function renderAttendanceList(filteredStudents){
+  attendanceTbody.innerHTML = "";
+  const attDate = attDateInput.value;
+  qs("attendancePanel").querySelector('.section-title').textContent = `Daily Attendance - ${attDate}`;
+
+
+  if(filteredStudents.length === 0){
+    attendanceTbody.innerHTML = `<tr><td colspan="3" class="text-center muted" style="padding: 15px;">No students registered.</td></tr>`;
+    return;
+  }
+  
+  const rows = filteredStudents.map(s => {
+    const attendance = s.attendance || {};
+    const attStatus = attendance[attDate] || "Present";
+    
+    return `
+      <tr data-id="${s.id}">
+        <td>${escapeHtml(s.name)}</td>
+        <td><span class="badge ${attStatus==='Present' ? 'badge-paid' : 'badge-unpaid'}" style="min-width: 60px; display: inline-block; text-align: center;">${attStatus}</span></td>
+        <td>
+          <select class="att-select" data-id="${s.id}" data-date="${attDate}">
+            <option value="Present" ${attStatus==="Present"?"selected":""}>Present</option>
+            <option value="Absent" ${attStatus==="Absent"?"selected":""}>Absent</option>
+            <option value="Leave" ${attStatus==="Leave"?"selected":""}>Leave</option>
+          </select>
+        </td>
+        </tr>
+    `;
+  }).join("");
+  
+  attendanceTbody.innerHTML = rows;
+  attachAttendanceListeners();
+}
+
+// --- Fees List Rendering ---
+function renderFeesList(filteredStudents){
+  feesTbody.innerHTML = "";
+  const monthKey = feeMonthInput.value; // YYYY-MM
+  const monthName = new Date(monthKey + '-01').toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  qs("feesPanel").querySelector('.section-title').textContent = `Fee Management (${monthName})`;
+
+  if(filteredStudents.length === 0){
+    feesTbody.innerHTML = `<tr><td colspan="4" class="text-center muted" style="padding: 15px;">No students registered.</td></tr>`;
+    return;
+  }
+
+  const rows = filteredStudents.map(s => {
+    const feesPaid = s.feesPaid || {};
+    const feePaid = feesPaid[monthKey] === true;
+    const statusText = feePaid ? 'Paid' : 'Unpaid';
+    
+    return `
+      <tr data-id="${s.id}">
+        <td>${escapeHtml(s.name)}</td>
+        <td>${Number(s.fee || 0).toLocaleString()}</td>
+        <td><span class="badge ${feePaid? 'badge-paid':'badge-unpaid'}">${statusText}</span></td>
+        <td>
+          <button class="small-btn fee-toggle" data-id="${s.id}" data-paid="${feePaid}">${feePaid ? 'Unmark Paid' : 'Mark Paid'}</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  feesTbody.innerHTML = rows;
+  attachFeesListeners();
+}
+
+
+/* Attach listeners for dynamically created controls */
+
+function attachListRowListeners(){
+  // edit buttons
+  document.querySelectorAll("#studentsTbody .edit-btn").forEach(btn => {
+    btn.onclick = function(e){
+      const tr = e.target.closest("tr");
+      const id = tr.dataset.id;
+      const st = students.find(x => x.id === id);
+      if(!st) return customAlert("Error", "Student record not found locally.");
+      
+      // Set form fields for editing
+      studentIdInput.value = st.id;
+      nameInput.value = st.name;
+      classInput.value = st.class;
+      feeInput.value = st.fee;
+      phoneInput.value = st.phone;
+      saveStudentBtn.textContent = "Update Student";
+      // Scroll to the registration card
+      qs("studentFormPanel").scrollIntoView({behavior:'smooth'});
+    };
+  });
+
+  // delete buttons
+  document.querySelectorAll("#studentsTbody .delete-btn").forEach(btn => {
+    btn.onclick = function(e){
+      const tr = e.target.closest("tr");
+      const id = tr.dataset.id;
+      const name = tr.dataset.name;
+
+      customConfirm(`Are you sure you want to permanently delete **${name}**?`, () => {
+        deleteStudentFromDB(id, name);
+      });
+    };
+  });
+}
+
+function attachAttendanceListeners(){
+  // attendance selects
+  document.querySelectorAll("#attendanceTbody .att-select").forEach(select => {
+    select.onchange = function(e){
+      const id = e.target.dataset.id;
+      const val = e.target.value;
+      const dateKey = e.target.dataset.date;
+      updateStudentAttendance(id, dateKey, val);
+    };
+  });
+}
+
+function attachFeesListeners(){
+  // fee toggle buttons
+  document.querySelectorAll("#feesTbody .fee-toggle").forEach(btn => {
+    btn.onclick = function(e){
+      const id = e.target.dataset.id;
+      const monthKey = feeMonthInput.value;
+      const isCurrentlyPaid = btn.dataset.paid === 'true';
+      
+      toggleStudentFeeStatus(id, monthKey, isCurrentlyPaid);
+    };
+  });
+}
+
+/* Form actions */
+saveStudentBtn.onclick = function(){
+  const name = nameInput.value.trim();
+  if(!name) return customAlert("Input Required", "Please enter the student's full name.");
+  const stClass = classInput.value;
+  const fee = Number(feeInput.value || 0);
+  const phone = phoneInput.value.trim();
+  const id = studentIdInput.value;
+
+  const studentData = { name, class: stClass, fee, phone };
+  saveStudentToDB(studentData, id);
+};
+
+resetFormBtn.onclick = resetForm;
+function resetForm(){
+  studentIdInput.value = "";
+  nameInput.value = "";
+  classInput.value = "";
+  feeInput.value = "";
+  phoneInput.value = "";
+  saveStudentBtn.textContent = "Add Student";
+}
+
+/* Filtering & date change handlers */
+filterClass.onchange = renderAllSections;
+attDateInput.onchange = renderAllSections;
+feeMonthInput.onchange = renderAllSections;
+
+
+/* Export functions */
+exportStudentsBtn.onclick = function(){
+  const header = ["ID","Name","Class","Fee","Phone"];
+  const rows = students.map(s => [s.id, s.name, s.class, s.fee, s.phone]);
+  const csv = toCSV([header, ...rows]);
+  downloadBlob(csv, `students_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv');
+};
+
+exportAttendanceBtn.onclick = function(){
+  const dateKey = attDateInput.value;
+  if(!dateKey) return customAlert("Date Required", "Please select a date for attendance before exporting.");
+  const header = ["ID","Name","Class","Date","Status"];
+  const rows = students.map(s => [s.id, s.name, s.class, dateKey, (s.attendance && s.attendance[dateKey]) || "Present"]);
+  const csv = toCSV([header, ...rows]);
+  downloadBlob(csv, `attendance_${dateKey}.csv`, 'text/csv');
+};
+
+
+/* Accessibility: handle Enter key in form */
+[nameInput, feeInput, phoneInput].forEach(inp => {
+  inp.addEventListener('keyup', (e) => {
+    if(e.key === 'Enter') saveStudentBtn.click();
+  });
+});
+
+
+/* Startup */
+initFirebase();
+
+</script>
+
+</body>
+</html>
